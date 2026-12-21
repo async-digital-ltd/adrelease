@@ -65,7 +65,7 @@ public enum AdReleaseError: Error, Equatable, CustomStringConvertible {
     /// reason other than "no baseline" — that one is modelled as `wasInconclusive`).
     case semverInputUnavailable(PackageID, detail: String)
     /// A proposed repair edit could not be applied: `oldString` absent or non-unique, or its path was
-    /// outside the attempt's editable allow-list.
+    /// unreadable or outside the worktree.
     case repairEditUnappliable(node: PackageID, path: String, detail: String)
     /// The repair loop halted — a major bump broke a node and it could not be repaired (or was
     /// conceded). The engine raises this to STOP the cascade; the engine tags nothing further.

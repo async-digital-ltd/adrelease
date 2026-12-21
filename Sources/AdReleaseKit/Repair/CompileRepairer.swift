@@ -17,8 +17,9 @@ public protocol NodeVerifier: Sendable {
 public protocol RepairWorkspace: Sendable {
     /// The current text of the files the failures point at (becomes `RepairRequest.editableFiles`).
     func snapshotFiles(_ paths: [String], in node: PackageID) async throws -> [RepairableFile]
-    /// Apply edits. Throws on a non-unique/absent `oldString` or an out-of-allow-list path — the loop
-    /// catches it, treats the attempt as failed, and feeds it back to the model.
+    /// Apply edits. The loop has already refused any path the model was not given. Throws on a
+    /// non-unique/absent `oldString`, or on a path outside the worktree — the loop catches it, treats
+    /// the attempt as failed, and feeds it back to the model.
     func apply(_ edits: [SourceEdit], in node: PackageID) async throws
     /// Hard-restore the node's worktree to its pre-repair state. Called on every halt so a halted
     /// cascade leaves no partial edits behind. Idempotent.

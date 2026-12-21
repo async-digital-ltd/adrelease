@@ -122,6 +122,13 @@ public struct CompileRepairLoop: Sendable {
             return .skipped(rationale: proposal.rationale)
         }
 
+        // The model may only edit the files it was given. One edit to any other path refuses the whole
+        // proposal, before anything is written.
+        let editablePaths = Set(files.map(\.path))
+        guard proposal.edits.allSatisfy({ editablePaths.contains($0.path) }) else {
+            return .editRejected(newlyRejected: proposal.edits, rationale: proposal.rationale)
+        }
+
         do {
             try await workspace.apply(proposal.edits, in: context.node)
         } catch {
