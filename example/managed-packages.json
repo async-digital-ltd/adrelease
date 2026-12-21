@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "internalOwners": ["your-org"],
+  "packages": [
+    { "id": "telemetry-kit" },
+    { "id": "network-kit" },
+    { "id": "profile-kit" }
+  ]
+}
