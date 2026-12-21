@@ -81,20 +81,31 @@ actor LiveRepairWorkspace: RepairWorkspace {
                         node: node, path: path, detail: "oldString absent or not unique")
                 }
             }
-            try write(text, to: path)
+            try write(text, to: path, node: node)
         }
     }
 
     func restore(_ node: PackageID) async throws {
         for (path, contents) in baseline {
-            try? write(contents, to: path)
+            try? write(contents, to: path, node: node)
         }
     }
 
     // MARK: - File IO
 
+    /// The file at `path`, refusing any path outside the worktree: one with a `..` step, or one that
+    /// leaves through a symbolic link.
+    private func fileURL(_ path: String, node: PackageID) throws -> URL {
+        let root = URL(fileURLWithPath: worktreePath).resolvingSymlinksInPath().path
+        let url = URL(fileURLWithPath: worktreePath + "/" + path).resolvingSymlinksInPath()
+        guard !path.split(separator: "/").contains(".."), url.path.hasPrefix(root + "/") else {
+            throw AdReleaseError.repairEditUnappliable(node: node, path: path, detail: "outside the worktree")
+        }
+        return url
+    }
+
     private func readFile(_ path: String, node: PackageID) throws -> String {
-        let url = URL(fileURLWithPath: worktreePath + "/" + path)
+        let url = try fileURL(path, node: node)
         do {
             return try String(contentsOf: url, encoding: .utf8)
         } catch {
@@ -102,8 +113,8 @@ actor LiveRepairWorkspace: RepairWorkspace {
         }
     }
 
-    private func write(_ text: String, to path: String) throws {
-        try text.write(to: URL(fileURLWithPath: worktreePath + "/" + path), atomically: true, encoding: .utf8)
+    private func write(_ text: String, to path: String, node: PackageID) throws {
+        try text.write(to: fileURL(path, node: node), atomically: true, encoding: .utf8)
     }
 
     /// Replace the single occurrence of `old` in `text`, or return false if it is absent or appears

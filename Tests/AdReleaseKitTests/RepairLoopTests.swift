@@ -224,6 +224,35 @@ struct CompileRepairLoopTests {
         #expect(report.attemptsUsed == 2)
     }
 
+    @Test("An edit to a file the model was not given is refused before anything is written")
+    func editOutsideTheGivenFilesIsRefused() async throws {
+        let workspace = InMemoryWorkspace(files: [
+            "Sources/App/Call.swift": "oldName()", "Package.swift": "untouched"
+        ])
+        let repairer = ScriptedRepairer(proposals: [
+            RepairProposal(
+                edits: [
+                    SourceEdit(path: "Sources/App/Call.swift", oldString: "oldName()", newString: "newName()"),
+                    SourceEdit(path: "Package.swift", oldString: "untouched", newString: "changed")
+                ],
+                concededUnfixable: false, rationale: "rename, and one more file")
+        ])
+        let loop = CompileRepairLoop(
+            repairer: repairer, verifier: ScriptedVerifier([.passed]), workspace: workspace, maxAttempts: 2)
+
+        let result = await loop.run(
+            node: "files-trace", apiDiff: diff(), initialFailures: [failure()], abandonedDownstream: [])
+
+        guard case let .halted(report) = result else {
+            Issue.record("expected halt")
+            return
+        }
+        #expect(report.reason == .malformedProposals)
+        #expect(await workspace.applyCount == 0)
+        #expect(await workspace.contents("Package.swift") == "untouched")
+        #expect(await workspace.contents("Sources/App/Call.swift") == "oldName()")
+    }
+
     @Test("The stub repairer concedes by default — the safe no-op")
     func stubConcedes() async throws {
         let request = RepairRequest(
