@@ -6,7 +6,7 @@ When you change a shared package, the packages built on it may need a release to
 
 `adrelease` does those steps for you. AI has one say: how big the change is. Ordinary Swift code does everything that cannot be undone.
 
-[Watch the film and read what I found](https://experiments.async-digital.com/#adrelease) or [read the case study](https://async-digital.com/case-studies/adrelease/).
+[Watch the film and read what I found](https://products.async-digital.com/adrelease/) or [read the case study](https://async-digital.com/case-studies/adrelease/).
 
 ## Status
 
